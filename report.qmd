@@ -1,0 +1,31 @@
+---
+title: "WNBA three-point attempts, 2002–2025"
+author: Brendan Peery
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| output: false
+source("analysis.R")
+```
+
+## Shot selection and accuracy
+
+Three-point share increased by **`r round(diff(range(annual$share[c(1,24)])),1)` percentage points** between the first and last seasons. Three-point accuracy changed by `r round(diff(annual$accuracy[c(1,24)]),1)` percentage points.
+
+![Three-point attempts as a share of recorded attempts](trend.png)
+
+## Sampling seasons
+
+A simple random sample of 12 seasons without replacement estimated a mean annual share of **`r round(estimate,2)`%**. Using the finite population correction and 11 degrees of freedom, the approximate 95% interval was `r round(interval[1],2)`% to `r round(interval[2],2)`%. The known 24-season mean was `r round(mean(annual$share),2)`%.
+
+## Season results
+
+Share divides threes by all attempts. Accuracy divides made threes by attempted threes. The recorded plays include postseason games. Differences in play descriptions and coverage may affect comparisons.
+
+```{r}
+annual$sampled <- ifelse(seq_len(N) %in% picked,"Yes","")
+knitr::kable(annual,digits=2,col.names=c("Season","Attempts","Threes","Made threes","Share (%)","Accuracy (%)","Sampled"))
+```
