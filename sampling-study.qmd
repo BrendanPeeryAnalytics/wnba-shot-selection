@@ -1,0 +1,248 @@
+---
+title: "WNBA Three-Point Attempt Share, 2002–2025"
+subtitle: "Simple Random Sampling Project"
+author: "Brendan Peery"
+format:
+  html:
+    fig-format: png
+    toc: true
+knitr:
+  opts_chunk:
+    dev: ragg_png
+editor: visual
+execute:
+  message: false
+  warning: false
+---
+
+## WNBA Average Field Goal Attempts 2002-2025
+
+### Install Packages/Load Data
+
+```{r}
+
+library(readxl)
+library(writexl)
+library(knitr)
+library(dplyr)
+library(ggplot2)
+
+# Use the verified counts, without a private Excel path.
+wnba_summary <- read.csv("zones.csv") |>
+  rename(shot_zone3=zone) |>
+  group_by(season) |>
+  mutate(missed=attempts-made,season_total_attempts=sum(attempts),
+         shot_prop=attempts/season_total_attempts,fg_pct=made/attempts,
+         shot_prop_pct=100*shot_prop,fg_pct_pct=100*fg_pct) |>
+  ungroup()
+
+kable(
+  head(wnba_summary),
+  digits = 2,
+  caption = "First six rows of the WNBA summary dataset"
+)
+
+
+```
+
+### Keep Season from 2002 Through 2025 as our Population
+
+```{r}
+study_data <- wnba_summary |>
+  filter(season %in% 2002:2025)
+
+# Check for missing values and duplicate values 
+stopifnot(
+  !anyNA(study_data$attempts),
+  !anyNA(study_data$shot_zone3),
+  all(study_data$attempts >= 0),
+  anyDuplicated(study_data[c("season", "shot_zone3")]) == 0L
+)
+
+# Calculate one three-point-attempt percentage per season
+season_data <- study_data |>
+  group_by(season) |>
+  summarise(
+    total_attempts = sum(attempts),
+    three_point_attempts = sum(
+      attempts[
+        shot_zone3 %in% c("Above-the-Break 3", "Corner 3")
+      ]
+    ),
+    .groups = "drop"
+  ) |>
+  mutate(
+    three_point_pct = 100 * three_point_attempts / total_attempts
+  ) |>
+  arrange(season)
+
+stopifnot(
+  setequal(season_data$season, 2002:2025),
+  all(season_data$total_attempts > 0)
+)
+
+
+```
+
+### Population Size and Sample Size
+
+```{r}
+
+N <- nrow(season_data)
+n <- 12L
+
+# Repetable sampling 
+set.seed(281)
+
+# SRS 
+srs_seasons <- season_data |>
+  slice_sample(n = n, replace = FALSE) |>
+  arrange(season)
+
+# Display the sampled seasons and their measurements
+kable(
+  srs_seasons,
+  digits = 2,
+  col.names = c(
+    "Season",
+    "Total attempts",
+    "Three-point attempts",
+    "Three-point share (%)"
+  ),
+  caption = "Simple random sample of 12 WNBA seasons"
+)
+
+```
+
+### Our Point Estimate and Standard Error
+
+```{r}
+#Point Estimate 
+
+point_estimate <- mean(srs_seasons$three_point_pct)
+
+#Standard Deviation 
+
+sample_sd <- sd(srs_seasons$three_point_pct)
+
+#Standard Error 
+
+standard_error <- sqrt(
+  (1 - n / N) * sample_sd^2 / n
+)
+
+# Display the estimates
+
+estimate_table <- data.frame(
+  Quantity = c(
+    "Estimated Average Annual Percentage (%)",
+    "Sample Standard Deviation (percentage points)",
+    "Estimated Standard Error (percentage points)"
+  ),
+  Value = c(
+    point_estimate,
+    sample_sd,
+    standard_error
+  )
+)
+
+kable(
+  estimate_table,
+  digits = 2,
+  caption = "Point Estimate and Estimated Sampling Uncertainty"
+)
+
+```
+
+### Confidence Interval at 95%
+
+```{r}
+
+# 95% Confidence Interval
+critical_value <- qt(
+  0.975,
+  df = n - 1
+)
+
+#Margin of Error 
+margin_of_error <- critical_value * standard_error
+
+#Cofidence Interval at Endpoints 
+lower_bound <- point_estimate - margin_of_error
+upper_bound <- point_estimate + margin_of_error
+interval_table <- data.frame(
+  Quantity = c(
+    "Point estimate (%)",
+    "Margin of error (percentage points)",
+    "Lower 95% confidence bound (%)",
+    "Upper 95% confidence bound (%)"
+  ),
+  Value = c(
+    point_estimate,
+    margin_of_error,
+    lower_bound,
+    upper_bound
+  )
+)
+kable(
+  interval_table,
+  digits = 2,
+  caption = "Approximate 95% confidence interval"
+)
+
+#Statement from out results
+
+cat(sprintf(
+  paste0(
+    "We are approximately 95%% confident that the average annual ",
+    "three-point-attempt percentage across the 24 seasons ",
+    "represented in this dataset is between %.2f%% and %.2f%%."
+  ),
+  lower_bound,
+  upper_bound
+))
+
+```
+
+### Visualization of Findings
+
+```{r}
+
+ggplot(
+  srs_seasons,
+  aes(x = factor(season), y = three_point_pct)
+) +
+  geom_col(
+    fill = "#E76F51",
+    width = 0.7
+  ) +
+  geom_hline(
+    yintercept = point_estimate,
+    color = "#264653",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  labs(
+    title = "Three-Point Attempt Share in Sampled WNBA Seasons",
+    subtitle = sprintf(
+      "Simple random sample of %d seasons; sample mean = %.2f%%",
+      n,
+      point_estimate
+    ),
+    x = "Season",
+    y = "Three-point attempts (% of recorded field-goal attempts)",
+    caption = "Dashed line represents the average across sampled seasons."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    )
+  )
+
+```
+
+### Interpretation
+
+Each of the 24 seasons gets equal weight. The estimate is 25.98%, with an approximate 95% interval of 24.18% to 27.78%. This quantifies season sampling uncertainty only. Source: wehoop play-by-play data, aggregated by season and shot zone.

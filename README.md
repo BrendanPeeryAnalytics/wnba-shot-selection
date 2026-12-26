@@ -1,5 +1,19 @@
 # How did WNBA shot selection change from 2002 to 2025?
 
+## Reproduce the full workflow
+
+[Original sampling workflow](sampling-study.qmd) · [Play-by-play processing](play-by-play.R) · [Two-export check](rebuild.R)
+
+Install dplyr, ggplot2, knitr, ragg, readxl and writexl for the sampling report. In the repository directory run:
+
+    quarto render sampling-study.qmd --to html
+
+This edition starts with zones.csv instead of a machine-specific Excel path. It preserves the season selection, random seed, sampling calculations, interval and original visualization. It does not require the two large exports.
+
+For the optional raw workflow, install tidyverse, readxl, writexl and wehoop, then run `Rscript play-by-play.R`. With WNBA_SHOTS set to the original local wnba_shots_all_2002_2025.csv, the script reclassifies the saved plays without a download. Otherwise it requests fresh play-by-play data, which may change. Compare refresh/summary.csv with zones.csv before adopting any update. The local replay matched all 120 season-zone counts and makes. The original coordinate-based shooting-team label is a heuristic and is not used for league totals. Interactive runs also export Excel workbooks.
+
+## Project overview
+
 **Brendan Peery** · Sports analytics · R, Quarto and Tableau
 
 The share of recorded attempts taken from three rose **12.2 percentage points** between 2002 and 2025. Shooting accuracy from three was nearly the same at the two endpoints. The biggest change was how often players took the shot.
