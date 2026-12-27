@@ -69,4 +69,10 @@ annual[picked, ]
 
 The original R workflow used wehoop play-by-play data for 2002–2025, filtered shooting plays and excluded free throws. It identified threes from play descriptions and used court coordinates to separate corner threes. The saved exports include regular season and postseason records. Changes in coverage, event descriptions and location coding can affect comparisons. These are estimates from the recorded plays, without an independent reconciliation against official league totals.
 
+The two shot files contain complementary fields for the same attempts. [scripts/rebuild.R](scripts/rebuild.R) checks game, season, play description, shot value, outcome and zone in row order before pairing player names with the enriched export. Stacking the files would double the total. This optional audit requires data.table and both original CSVs in the directory specified by WNBA_DIR. The exact Tableau join configuration was not reconstructed.
+
+[data/zones.csv](data/zones.csv) contains one row per season and shot zone, with counts of attempts and makes. All 120 rows matched the original Excel summary on both counts. The analysis adds Corner 3 and Above-the-Break 3 attempts, then divides by all attempts for that season. Accuracy instead divides made threes by attempted threes.
+
+Original R and sampling project by Brendan Peery. This portfolio version includes AI-assisted refactoring, validation, chart design and documentation.
+
 The [data dictionary](data/README.md) describes fields, coverage, classification and limitations. From the repository root, the optional two-export audit can be run with `WNBA_DIR` set to the directory containing both local CSVs and `Rscript scripts/rebuild.R`. It writes `refresh/zones.csv` for comparison with the frozen `data/zones.csv`; it does not overwrite the frozen input. Neither large export is required for the public run or included in this repository.
