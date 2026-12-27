@@ -1,0 +1,71 @@
+---
+title: "WNBA Three-Point Attempt Share, 2002–2025"
+subtitle: "Simple Random Sampling Project"
+author: "Brendan Peery"
+format:
+  html:
+    fig-format: png
+    toc: true
+knitr:
+  opts_chunk:
+    dev: ragg_png
+editor: visual
+execute:
+  message: false
+  warning: false
+---
+
+## WNBA Average Field Goal Attempts 2002-2025
+
+### Install Packages/Load Data
+
+```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
+
+library(readxl)
+library(writexl)
+library(knitr)
+library(dplyr)
+library(ggplot2)
+
+# Use the verified counts, without a private Excel path.
+wnba_summary <- read.csv("data/zones.csv") |>
+  rename(shot_zone3=zone) |>
+  group_by(season) |>
+  mutate(missed=attempts-made,season_total_attempts=sum(attempts),
+         shot_prop=attempts/season_total_attempts,fg_pct=made/attempts,
+         shot_prop_pct=100*shot_prop,fg_pct_pct=100*fg_pct) |>
+  ungroup()
+
+kable(
+  head(wnba_summary),
+  digits = 2,
+  caption = "First six rows of the WNBA summary dataset"
+)
+
+
+```
+
+### Keep Season from 2002 Through 2025 as our Population
+
+```{r}
+study_data <- wnba_summary |>
+  filter(season %in% 2002:2025)
+
+# Check for missing values and duplicate values 
+stopifnot(
+  !anyNA(study_data$attempts),
+  !anyNA(study_data$shot_zone3),
+  all(study_data$attempts >= 0),
+  anyDuplicated(study_data[c("season", "shot_zone3")]) == 0L
+)
+
+# Calculate one three-point-attempt percentage per season
+season_data <- study_data |>
+  group_by(season) |>
+  summarise(
+    total_attempts = sum(attempts),
