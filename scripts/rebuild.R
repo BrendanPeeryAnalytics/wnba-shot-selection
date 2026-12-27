@@ -19,4 +19,5 @@ counts <- second[,.(attempts=.N, made=sum(made_miss2=="Made")),
                  by=.(season,zone=shot_zone3)][order(season,zone)]
 stopifnot(sum(counts[zone %in% c("Corner 3","Above-the-Break 3"),attempts])==
           sum(second$shot_value2=="3PT"))
-fwrite(counts,"zones.csv")
+dir.create("refresh",showWarnings=FALSE)
+fwrite(counts,"refresh/zones.csv")
