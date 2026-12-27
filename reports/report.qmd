@@ -7,15 +7,20 @@ execute:
 ---
 
 ```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
 #| output: false
-source("analysis.R")
+source("scripts/analysis.R")
 ```
 
 ## Shot selection and accuracy
 
 Three-point share increased by **`r round(diff(range(annual$share[c(1,24)])),1)` percentage points** between the first and last seasons. Three-point accuracy changed by `r round(diff(annual$accuracy[c(1,24)]),1)` percentage points.
 
-![Three-point attempts as a share of recorded attempts](trend.png)
+![Three-point attempts as a share of recorded attempts](../figures/trend.png)
 
 ## Sampling seasons
 

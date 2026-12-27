@@ -1,5 +1,5 @@
 # Base R analysis of shot selection, with one observation per season.
-z <- read.csv("zones.csv",stringsAsFactors=FALSE)
+z <- read.csv("data/zones.csv",stringsAsFactors=FALSE)
 stopifnot(nrow(z)==120, !anyNA(z), !anyDuplicated(z[c("season","zone")]),
           all(table(z$season)==5), all(z$made>=0 & z$made<=z$attempts),
           sum(z$attempts)==734664)
@@ -46,9 +46,9 @@ chart <- function(d) {
   note(2025.4,d$share[24],sprintf("%.1f%%",d$share[24]),1.1,navy,2)
 }
 if(requireNamespace("ragg",quietly=TRUE)) {
-  ragg::agg_png("trend.png",1800,980,res=150)
+  ragg::agg_png("figures/trend.png",1800,980,res=150)
 } else {
-  png("trend.png",width=1800,height=980,res=150)
+  png("figures/trend.png",width=1800,height=980,res=150)
 }
 chart(annual)
 invisible(dev.off())

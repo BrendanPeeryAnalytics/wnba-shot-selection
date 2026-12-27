@@ -20,6 +20,11 @@ execute:
 ### Install Packages/Load Data
 
 ```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
 
 library(readxl)
 library(writexl)
@@ -28,7 +33,7 @@ library(dplyr)
 library(ggplot2)
 
 # Use the verified counts, without a private Excel path.
-wnba_summary <- read.csv("zones.csv") |>
+wnba_summary <- read.csv("data/zones.csv") |>
   rename(shot_zone3=zone) |>
   group_by(season) |>
   mutate(missed=attempts-made,season_total_attempts=sum(attempts),

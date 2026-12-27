@@ -1,0 +1,27 @@
+# R sessions and IDE state
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.DS_Store
+*~
+*.tmp
+*.swp
+
+# Reproducibility runs, rendered reports and caches
+/run-*/
+/refresh/
+.quarto/
+*_cache/
+/reports/*.html
+/reports/*.pdf
+/reports/*.docx
+/reports/*_files/
+
+# Local inputs and raw exports, never commit these
+/private/
+/data/raw/
+wnba_shots_all_2002_2025*.csv
+wnba_shots_all_2002_2025*.xlsx
+wnba_shot_summary_all_2002_2025*.xlsx

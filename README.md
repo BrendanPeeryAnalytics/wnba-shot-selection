@@ -14,15 +14,15 @@ The first run needs internet access for missing R packages. Source builds may re
 
 ## Reproduce the full workflow
 
-[Original sampling workflow](sampling-study.qmd) · [Play-by-play processing](play-by-play.R) · [Two-export check](rebuild.R)
+[Original sampling workflow](reports/sampling-study.qmd) · [Play-by-play processing](scripts/play-by-play.R) · [Two-export check](scripts/rebuild.R)
 
 Install dplyr, ggplot2, knitr, ragg, readxl and writexl for the sampling report. In the repository directory run:
 
-    quarto render sampling-study.qmd --to html
+    quarto render reports/sampling-study.qmd --to html
 
-This edition starts with zones.csv instead of a machine-specific Excel path. It preserves the season selection, random seed, sampling calculations, interval and original visualization. It does not require the two large exports.
+This edition starts with data/zones.csv instead of a machine-specific Excel path. It preserves the season selection, random seed, sampling calculations, interval and original visualization. It does not require the two large exports.
 
-For the optional raw workflow, install tidyverse, readxl, writexl and wehoop, then run `Rscript play-by-play.R`. With WNBA_SHOTS set to the original local wnba_shots_all_2002_2025.csv, the script reclassifies the saved plays without a download. Otherwise it requests fresh play-by-play data, which may change. Compare refresh/summary.csv with zones.csv before adopting any update. The local replay matched all 120 season-zone counts and makes. The original coordinate-based shooting-team label is a heuristic and is not used for league totals. Interactive runs also export Excel workbooks.
+For the optional raw workflow, install tidyverse, readxl, writexl and wehoop, then run `Rscript scripts/play-by-play.R`. With WNBA_SHOTS set to the original local wnba_shots_all_2002_2025.csv, the script reclassifies the saved plays without a download. Otherwise it requests fresh play-by-play data, which may change. Compare refresh/summary.csv with data/zones.csv before adopting any update. The local replay matched all 120 season-zone counts and makes. The original coordinate-based shooting-team label is a heuristic and is not used for league totals. Interactive runs also export Excel workbooks.
 
 ## Project overview
 
@@ -30,7 +30,7 @@ For the optional raw workflow, install tidyverse, readxl, writexl and wehoop, th
 
 The share of recorded attempts taken from three rose **12.2 percentage points** between 2002 and 2025. Shooting accuracy from three was nearly the same at the two endpoints. The biggest change was how often players took the shot.
 
-![Three-point share fell from 26.2% in 2012 to 21.3% in 2013, then climbed to 34.8% by 2025.](trend.png)
+![Three-point share fell from 26.2% in 2012 to 21.3% in 2013, then climbed to 34.8% by 2025.](figures/trend.png)
 
 | Season | Field goal attempts | Threes attempted | Share of attempts | Threes made | Accuracy from three |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -58,19 +58,21 @@ The sample estimate was 0.31 percentage points above the known annual mean. The 
 Download the repository and run the following in R from its root directory.
 
 ```r
-source("analysis.R")
+source("scripts/analysis.R")
 annual
 annual[picked, ]
 ```
 
-[analysis.R](analysis.R) uses base R and optionally ragg for drawing. It reproduces the chart, calculated rates and sampling exercise with seed 281. Render [report.qmd](report.qmd) with Quarto and knitr for the year-by-year table.
+[scripts/analysis.R](scripts/analysis.R) uses base R and optionally ragg for drawing. It reproduces the chart, calculated rates and sampling exercise with seed 281. Render [reports/report.qmd](reports/report.qmd) with Quarto and knitr for the year-by-year table.
 
 ## Data and checks
 
 The original R workflow used wehoop play-by-play data for 2002–2025, filtered shooting plays and excluded free throws. It identified threes from play descriptions and used court coordinates to separate corner threes. The saved exports include regular season and postseason records. Changes in coverage, event descriptions and location coding can affect comparisons. These are estimates from the recorded plays, without an independent reconciliation against official league totals.
 
-The two shot files contain complementary fields for the same attempts. [rebuild.R](rebuild.R) checks game, season, play description, shot value, outcome and zone in row order before pairing player names with the enriched export. Stacking the files would double the total. This optional audit requires data.table and both original CSVs in the directory specified by WNBA_DIR. The exact Tableau join configuration was not reconstructed.
+The two shot files contain complementary fields for the same attempts. [scripts/rebuild.R](scripts/rebuild.R) checks game, season, play description, shot value, outcome and zone in row order before pairing player names with the enriched export. Stacking the files would double the total. This optional audit requires data.table and both original CSVs in the directory specified by WNBA_DIR. The exact Tableau join configuration was not reconstructed.
 
-[zones.csv](zones.csv) contains one row per season and shot zone, with counts of attempts and makes. All 120 rows matched the original Excel summary on both counts. The analysis adds Corner 3 and Above-the-Break 3 attempts, then divides by all attempts for that season. Accuracy instead divides made threes by attempted threes.
+[data/zones.csv](data/zones.csv) contains one row per season and shot zone, with counts of attempts and makes. All 120 rows matched the original Excel summary on both counts. The analysis adds Corner 3 and Above-the-Break 3 attempts, then divides by all attempts for that season. Accuracy instead divides made threes by attempted threes.
 
 Original R and sampling project by Brendan Peery. This portfolio version includes AI-assisted refactoring, validation, chart design and documentation.
+
+The [data dictionary](data/README.md) describes fields, coverage, classification and limitations. From the repository root, the optional two-export audit can be run with `WNBA_DIR` set to the directory containing both local CSVs and `Rscript scripts/rebuild.R`. It writes `refresh/zones.csv` for comparison with the frozen `data/zones.csv`; it does not overwrite the frozen input. Neither large export is required for the public run or included in this repository.
